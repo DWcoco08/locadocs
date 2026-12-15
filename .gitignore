@@ -26,3 +26,6 @@ dist-ssr
 # Exact PDF engine, fetched by npm run fetch-lo
 public/lo/engine/
 src/lo.manifest.json
+
+# telemetry worker local state
+.wrangler

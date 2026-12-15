@@ -7,8 +7,10 @@ const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
+// Telemetry worker URL, e.g. https://locadocs-t.<you>.workers.dev. Set VITE_T_URL in Cloudflare Pages env; empty turns telemetry off.
+const tOrigin = process.env.VITE_T_URL ? ` ${new URL(process.env.VITE_T_URL).origin}` : ''
 const csp =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'" + tOrigin + " blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 // LibreOffice's Embind glue builds functions with eval; only its own iframe and threads under /lo/ get it.
 const loCsp = csp.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'").replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 const cspFor: Connect.NextHandleFunction = (req, res, next) => {

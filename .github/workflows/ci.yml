@@ -1,0 +1,27 @@
+# PR checks. Deploys are not here: Cloudflare builds the site and the telemetry Worker from GitHub on push to main.
+name: ci
+on: pull_request
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  telemetry:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: telemetry }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: telemetry/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+      # Fails when schema.ts changed but no migration was generated and committed.
+      - run: npx drizzle-kit generate && git diff --exit-code --stat -- drizzle && test -z "$(git status --porcelain -- drizzle)"

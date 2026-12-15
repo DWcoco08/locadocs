@@ -1,0 +1,19 @@
+name = "locadocs-t"
+main = "index.ts"
+compatibility_date = "2026-09-18"
+
+[vars]
+# Exact origin of the site, the only one allowed to post.
+ORIGIN = "https://locadocs.k1en.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "locadocs-t"
+database_id = "d4541e5d-9275-4d13-92fc-5d282ac06e52" # from: npx wrangler d1 create locadocs-t
+migrations_dir = "drizzle"
+
+# Per IP, per Cloudflare location. A normal visit sends 1 to 3 posts.
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
