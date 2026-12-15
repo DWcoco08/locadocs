@@ -7,6 +7,10 @@
   import { track } from './telemetry'
 
   let { job, dragging }: { job: Job; dragging: boolean } = $props()
+  // Its engine loads while the user picks files.
+  $effect(() => {
+    job.warm?.()
+  })
 
   let files = $state<File[]>([])
   let done = $state<File[] | null>(null)

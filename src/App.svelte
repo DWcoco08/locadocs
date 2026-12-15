@@ -2,7 +2,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { kindOf } from './kind'
   import { bytes } from './files'
-  import { viewers } from './viewers'
+  import { viewers, warmEngine } from './viewers'
   import { jobs } from './convert'
   import * as recent from './recent'
   import Convert from './Convert.svelte'
@@ -73,6 +73,12 @@
     }
   }
 
+  // Most opened files are PDFs, the heaviest viewer, so fetch it while the picker or a drag is still open.
+  const warm = () => {
+    warmEngine()
+    viewers.pdf().catch(() => {})
+  }
+
   const open = (f?: File) => {
     if (!f) return
     file = f
@@ -84,6 +90,7 @@
   onhashchange={() => (hash = location.hash)}
   ondragover={(e) => {
     e.preventDefault()
+    if (!dragging && !job && e.dataTransfer?.items[0]?.type === 'application/pdf') warm()
     dragging = true
   }}
   ondragleave={(e) => {
@@ -104,7 +111,7 @@
 </div>
 
 {#snippet opener(text: string, cls = 'btn')}
-  <label class={cls}>{text}<input class="sr" type="file" onchange={(e) => open(e.currentTarget.files?.[0])} /></label>
+  <label class={cls}>{text}<input class="sr" type="file" onclick={warm} onchange={(e) => open(e.currentTarget.files?.[0])} /></label>
 {/snippet}
 
 <header>

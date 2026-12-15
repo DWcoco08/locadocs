@@ -1,9 +1,10 @@
 import type { Kind } from './kind'
 import { htmlPage, rename } from './files'
 import { FORMATS, reencode } from './imagekit'
+import { warmEngine } from './viewers'
 
 export type Tag = 'PDF' | 'Office' | 'Images' | 'Data'
-export type Job = { id: string; title: string; note: string; tag: Tag; from: Kind[]; to: string; run: (files: File[], tick: Tick) => Promise<File[]> }
+export type Job = { id: string; title: string; note: string; tag: Tag; from: Kind[]; to: string; run: (files: File[], tick: Tick) => Promise<File[]>; warm?: () => unknown }
 export type Tick = (frac: number, label: string) => void
 
 export const tags: Tag[] = ['PDF', 'Office', 'Images', 'Data']
@@ -22,6 +23,7 @@ const each = (fn: (f: File, tick: Tick) => Promise<File | File[]>) => async (fil
 
 const pdfconvert = () => import('./pdfconvert')
 const pdfkit = () => import('./pdfkit')
+const warmKit = () => pdfkit().catch(() => {})
 // An empty result means the user declined the engine download, so stop instead of asking again per file.
 const exact = async (files: File[], tick: Tick) => {
   const { exactPdf } = await import('./lo')
@@ -38,11 +40,11 @@ const docxHtml = async (f: File) => (await (await import('mammoth')).default.con
 const json = (data: unknown, name: string) => new File([JSON.stringify(data, null, 2)], rename(name, '', 'json'), { type: 'application/json' })
 
 export const jobs: Job[] = [
-  { id: 'pdf-word', title: 'PDF to Word', note: 'Editable text with headings and styles. Scanned PDFs have no text.', tag: 'PDF', from: ['pdf'], to: 'DOCX', run: each(async (f, tick) => (await pdfconvert()).toWord(f, tick)) },
-  { id: 'pdf-images', title: 'PDF to images', note: 'Every page as a sharp PNG, zipped when there are many.', tag: 'PDF', from: ['pdf'], to: 'PNG', run: each(async (f, tick) => (await pdfconvert()).toImages(f, tick)) },
-  { id: 'pdf-text', title: 'PDF to text', note: 'Plain text, page by page.', tag: 'PDF', from: ['pdf'], to: 'TXT', run: each(async (f, tick) => (await pdfconvert()).toText(f, tick)) },
-  { id: 'merge', title: 'Merge PDFs', note: 'Joins PDFs and images into 1 PDF, in the order u add them.', tag: 'PDF', from: ['pdf', 'image'], to: 'PDF', run: async (files, tick) => [await (await pdfkit()).merge(files, rename(files[0].name, '-merged', 'pdf'), tick)] },
-  { id: 'split', title: 'Split PDF', note: 'Every page becomes its own PDF.', tag: 'PDF', from: ['pdf'], to: 'PDF', run: each(async (f, tick) => (await pdfkit()).split(f, tick)) },
+  { id: 'pdf-word', title: 'PDF to Word', note: 'Editable text with headings and styles. Scanned PDFs have no text.', tag: 'PDF', from: ['pdf'], to: 'DOCX', warm: warmEngine, run: each(async (f, tick) => (await pdfconvert()).toWord(f, tick)) },
+  { id: 'pdf-images', title: 'PDF to images', note: 'Every page as a sharp PNG, zipped when there are many.', tag: 'PDF', from: ['pdf'], to: 'PNG', warm: warmEngine, run: each(async (f, tick) => (await pdfconvert()).toImages(f, tick)) },
+  { id: 'pdf-text', title: 'PDF to text', note: 'Plain text, page by page.', tag: 'PDF', from: ['pdf'], to: 'TXT', warm: warmEngine, run: each(async (f, tick) => (await pdfconvert()).toText(f, tick)) },
+  { id: 'merge', title: 'Merge PDFs', note: 'Joins PDFs and images into 1 PDF, in the order u add them.', tag: 'PDF', from: ['pdf', 'image'], to: 'PDF', warm: warmKit, run: async (files, tick) => [await (await pdfkit()).merge(files, rename(files[0].name, '-merged', 'pdf'), tick)] },
+  { id: 'split', title: 'Split PDF', note: 'Every page becomes its own PDF.', tag: 'PDF', from: ['pdf'], to: 'PDF', warm: warmKit, run: each(async (f, tick) => (await pdfkit()).split(f, tick)) },
 
   { id: 'word-pdf', title: 'Word to PDF', note: LO, tag: 'Office', from: ['docx'], to: 'PDF', run: exact },
   { id: 'excel-pdf', title: 'Excel to PDF', note: LO, tag: 'Office', from: ['xlsx'], to: 'PDF', run: exact },
@@ -102,7 +104,7 @@ export const jobs: Job[] = [
   { id: 'csv-json', title: 'CSV to JSON', note: 'The first row names the fields.', tag: 'Data', from: ['csv'], to: 'JSON', run: each(async (f) => json(await (await import('./viewers/csv')).parse(f, { header: true }), f.name)) },
   { id: 'md-html', title: 'Markdown to HTML', note: 'A styled web page, ready to share.', tag: 'Data', from: ['md'], to: 'HTML', run: each(async (f) => htmlPage(f.name, (await import('./viewers/md')).md.render(await f.text()))) },
 
-  { id: 'img-pdf', title: 'Images to PDF', note: 'All images in 1 PDF, 1 per page.', tag: 'Images', from: ['image'], to: 'PDF', run: async (files, tick) => [await (await pdfkit()).merge(files, rename(files[0].name, '', 'pdf'), tick)] },
+  { id: 'img-pdf', title: 'Images to PDF', note: 'All images in 1 PDF, 1 per page.', tag: 'Images', from: ['image'], to: 'PDF', warm: warmKit, run: async (files, tick) => [await (await pdfkit()).merge(files, rename(files[0].name, '', 'pdf'), tick)] },
   ...FORMATS.map((format): Job => {
     const ext = format === 'jpeg' ? 'jpg' : format
     return {
