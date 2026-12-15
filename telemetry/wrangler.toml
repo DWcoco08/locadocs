@@ -17,3 +17,7 @@ migrations_dir = "drizzle"
 name = "RL"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
+
+[observability.logs]
+enabled = true
+invocation_logs = true
