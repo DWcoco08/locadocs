@@ -91,7 +91,7 @@ a { color: var(--pink-ink); text-underline-offset: 3px; }
 /* print only the viewer; #app ids outrank the scoped component styles */
 @media print {
   body { display: block; height: auto; background: none; }
-  #app > header, .fx { display: none; }
+  #app > header, #app > footer, .fx { display: none; }
   #app > main { height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
   #app .docx-wrapper { padding: 0; }
   #app .docx-wrapper > section.docx { margin: 0 auto; box-shadow: none; }

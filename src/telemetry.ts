@@ -31,6 +31,10 @@ export const track = (e: Ev) => {
   idle = setTimeout(flush, 3e4)
 }
 
+// Total convert runs from the worker, undefined when off or unreachable.
+export const uses = (): Promise<number | undefined> =>
+  url ? fetch(url).then((r) => (r.ok ? r.json() : undefined)).catch(() => undefined) : Promise.resolve(undefined)
+
 if (url) {
   addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())
   setTimeout(flush, 5e3)

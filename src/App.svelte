@@ -8,7 +8,7 @@
   import Convert from './Convert.svelte'
   import Job from './Job.svelte'
   import { confetti } from './confetti'
-  import { track } from './telemetry'
+  import { track, uses } from './telemetry'
 
   let hash = $state(location.hash)
   const view = $derived(hash === '#view')
@@ -176,6 +176,18 @@
   </section>
 {/if}
 
+<footer>
+  <p>
+    <span aria-hidden="true">🎀</span>
+    {#await uses() then n}{#if n != null}Thank u for <b>{n.toLocaleString()}</b> conversion{n === 1 ? '' : 's'} ♡{:else}made with love{/if}{/await}
+  </p>
+  <p class="small">
+    © {new Date().getFullYear()} k1en ♡
+    <a href="https://github.com/k1enn/locadocs" target="_blank" rel="noopener noreferrer">GitHub</a> ♡
+    <a href="https://k1en.me" target="_blank" rel="noopener noreferrer">k1en.me</a>
+  </p>
+</footer>
+
 <style>
   header {
     display: flex;
@@ -202,6 +214,31 @@
   .ico { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; color: var(--cocoa-soft); transition: background 0.15s, color 0.15s; }
   .ico:hover { background: var(--pink-50); color: var(--pink-ink); }
   .ico svg { width: 1.2rem; height: 1.2rem; }
+  /* the footer carries these links on small screens */
+  @media (max-width: 640px) { .ico { display: none; } }
+
+  /* lace trim: scalloped top edge */
+  footer {
+    position: relative;
+    margin: 0 14px 14px;
+    padding: 8px 20px;
+    border-radius: 0 0 var(--round) var(--round);
+    background: #fff;
+    box-shadow: var(--shadow);
+    line-height: 1.5;
+    color: var(--cocoa-soft);
+    text-align: center;
+  }
+  .small { font-size: 0.78rem; opacity: 0.85; }
+  footer::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 7px;
+    background: radial-gradient(circle at 50% 100%, #fff 5px, transparent 5.6px) 0 0 / 14px 7px repeat-x;
+  }
+  footer p { margin: 0; }
+  footer a { color: var(--pink-ink); font-weight: 700; text-decoration: underline dotted; }
 
   main { padding: 24px 28px; border: 2px solid var(--pink-100); }
   /* page viewers paint their own white pages, so give them a tinted edge to edge canvas */
