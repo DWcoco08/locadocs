@@ -4,6 +4,7 @@
   import { extsOf, kindOf } from './kind'
   import { bytes, save } from './files'
   import { confetti } from './confetti'
+  import { track } from './telemetry'
 
   let { job, dragging }: { job: Job; dragging: boolean } = $props()
 
@@ -26,11 +27,14 @@
   }
 
   async function run(btn: HTMLElement) {
+    const t0 = performance.now()
+    let ok = false
     busy = true
     status = ''
     progress = { frac: 0, label: `Working on ${files.length} file${files.length > 1 ? 's' : ''}…` }
     try {
       const out = await job.run([...files], (frac, label) => (progress = { frac, label }))
+      ok = true
       save(out)
       if (out.length) {
         const r = btn.getBoundingClientRect()
@@ -41,6 +45,7 @@
     } catch (e) {
       status = e instanceof Error ? e.message : String(e)
     } finally {
+      track({ job: job.id, ok, ms: Math.round(performance.now() - t0), n: files.length })
       busy = false
       progress = null
     }

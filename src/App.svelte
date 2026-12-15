@@ -8,6 +8,7 @@
   import Convert from './Convert.svelte'
   import Job from './Job.svelte'
   import { confetti } from './confetti'
+  import { track } from './telemetry'
 
   let hash = $state(location.hash)
   const view = $derived(hash === '#view')
@@ -35,12 +36,13 @@
   const show = (f: File): Attachment<HTMLElement> => (el) => {
     let closed = false
     let cleanup: void | (() => void)
+    let kind = 'none'
     status = 'Loading…'
     printable = false
     kindOf(f)
       .then((k) => {
         if (!k) throw new Error(`Unsupported file: ${f.name}`)
-        el.dataset.kind = k
+        el.dataset.kind = kind = k
         return viewers[k]()
       })
       .then(async (m) => {
@@ -53,6 +55,7 @@
         if (closed) cleanup?.()
         else {
           status = ''
+          track({ kind, ok: true })
           recent.put(f).then(refresh, () => {})
           // a hidden viewer has a 0 width rect, so only a visible load sprinkles
           const r = el.getBoundingClientRect()
@@ -60,7 +63,9 @@
         }
       })
       .catch((e) => {
-        if (!closed) status = e instanceof Error ? e.message : String(e)
+        if (closed) return
+        status = e instanceof Error ? e.message : String(e)
+        track({ kind, ok: false })
       })
     return () => {
       closed = true
