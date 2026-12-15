@@ -185,8 +185,7 @@
 
 <footer>
   <p>
-    <span aria-hidden="true">🎀</span>
-    {#await uses() then n}{#if n != null}Thank u for <b>{n.toLocaleString()}</b> conversion{n === 1 ? '' : 's'} ♡{:else}made with love{/if}{/await}
+    {#await uses() then n}{#if n != null}Thank you for <b>{n.toLocaleString()}</b> conversion{n === 1 ? '' : 's'} ♡{:else}made with love{/if}{/await}
   </p>
   <p class="small">
     © {new Date().getFullYear()} k1en ♡
