@@ -1,0 +1,8 @@
+package-lock.json
+CHANGELOG.md
+public/lo
+reports
+research_notes
+.claude
+telemetry/drizzle
+telemetry/worker-configuration.d.ts

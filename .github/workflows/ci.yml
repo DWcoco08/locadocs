@@ -10,7 +10,11 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      # Prettier and oxlint cover telemetry/ too.
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm run check
+      - run: npm test
       - run: npm run build
 
   telemetry:
