@@ -6,7 +6,8 @@
     "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
     "generate": "drizzle-kit generate",
     "check": "wrangler types && tsc && drizzle-kit check",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy"
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "build": "wrangler types && tsc"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4"
