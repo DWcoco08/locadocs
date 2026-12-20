@@ -7,8 +7,7 @@ export type Settings = { format: Format; quality: number; width: number }
 export const FORMATS: Format[] = ['png', 'jpeg', 'webp', 'avif']
 export const MAX = 16384
 
-export const heightFor = (img: HTMLImageElement, width: number) =>
-  Math.max(1, Math.round((width * img.naturalHeight) / img.naturalWidth))
+export const heightFor = (img: HTMLImageElement, width: number) => Math.max(1, Math.round((width * img.naturalHeight) / img.naturalWidth))
 
 function avif(px: ImageData, quality: number): Promise<Blob> {
   const w = new Worker(new URL('./viewers/avif.worker.ts', import.meta.url), { type: 'module' })

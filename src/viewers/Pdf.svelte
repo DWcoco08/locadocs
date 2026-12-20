@@ -45,5 +45,9 @@
 </Viewer>
 
 <style>
-  .pdf { display: flex; flex-direction: column; height: 100%; }
+  .pdf {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
 </style>

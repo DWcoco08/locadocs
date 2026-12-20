@@ -97,8 +97,20 @@
 </div>
 
 <style>
-  .wrap { display: flex; gap: 20px; height: 100%; min-height: 320px; }
-  figure { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .wrap {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+    min-height: 320px;
+  }
+  figure {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
   /* soft pastel checker so transparent pixels read as transparent */
   .stage {
     position: relative;
@@ -117,7 +129,11 @@
     border-radius: 8px;
     box-shadow: var(--shadow);
   }
-  figcaption { text-align: center; color: var(--cocoa-soft); font-size: 0.9rem; }
+  figcaption {
+    text-align: center;
+    color: var(--cocoa-soft);
+    font-size: 0.9rem;
+  }
 
   .panel {
     flex: none;
@@ -130,11 +146,34 @@
     background: var(--pink-50);
     border: 2px solid var(--pink-100);
   }
-  h2 { margin: 0; font-size: 1.15rem; }
-  .field, fieldset { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; border: 0; }
-  .field > span:first-child, legend { padding: 0; font-weight: 700; }
-  .row { display: flex; align-items: center; gap: 8px; }
-  .hint, small { color: var(--cocoa-soft); font-size: 0.85rem; }
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .field,
+  fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field > span:first-child,
+  legend {
+    padding: 0;
+    font-weight: 700;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hint,
+  small {
+    color: var(--cocoa-soft);
+    font-size: 0.85rem;
+  }
   input[type='number'] {
     width: 100%;
     padding: 0.35em 0.9em;
@@ -144,11 +183,25 @@
     color: var(--cocoa);
     font: inherit;
   }
-  input[type='number']:focus { outline: none; border-color: var(--pink-400); }
-  input[type='number']:invalid { border-color: var(--pink-ink); background: var(--butter); }
-  input[type='range'] { width: 100%; accent-color: var(--pink-400); }
+  input[type='number']:focus {
+    outline: none;
+    border-color: var(--pink-400);
+  }
+  input[type='number']:invalid {
+    border-color: var(--pink-ink);
+    background: var(--butter);
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--pink-400);
+  }
 
-  .pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+  .pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+  }
   .pill {
     padding: 0.15em 0;
     text-align: center;
@@ -158,21 +211,55 @@
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.12s, border-color 0.12s;
+    transition:
+      background 0.12s,
+      border-color 0.12s;
   }
-  .pill:hover { border-color: var(--pink-400); }
-  .pill.on { background: var(--pink-400); border-color: var(--pink-400); color: #fff; }
-  .pill:has(:focus-visible) { outline: 3px solid var(--pink-400); outline-offset: 2px; }
+  .pill:hover {
+    border-color: var(--pink-400);
+  }
+  .pill.on {
+    background: var(--pink-400);
+    border-color: var(--pink-400);
+    color: #fff;
+  }
+  .pill:has(:focus-visible) {
+    outline: 3px solid var(--pink-400);
+    outline-offset: 2px;
+  }
 
-  .btn { justify-content: center; }
-  .result { margin: 0; padding: 0.3em 0.9em; border-radius: 14px; text-align: center; font-weight: 700; font-size: 0.92rem; }
-  .good { background: var(--mint); }
-  .meh { background: var(--butter); }
-  .bad { background: var(--lavender); color: var(--pink-ink); }
+  .btn {
+    justify-content: center;
+  }
+  .result {
+    margin: 0;
+    padding: 0.3em 0.9em;
+    border-radius: 14px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .good {
+    background: var(--mint);
+  }
+  .meh {
+    background: var(--butter);
+  }
+  .bad {
+    background: var(--lavender);
+    color: var(--pink-ink);
+  }
 
   @media (max-width: 720px) {
-    .wrap { flex-direction: column; height: auto; }
-    .stage { min-height: 50vh; }
-    .panel { width: auto; }
+    .wrap {
+      flex-direction: column;
+      height: auto;
+    }
+    .stage {
+      min-height: 50vh;
+    }
+    .panel {
+      width: auto;
+    }
   }
 </style>

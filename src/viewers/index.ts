@@ -17,4 +17,8 @@ export const viewers: Record<Kind, () => Promise<Viewer>> = {
 
 // PDFium is 3 MB of wasm: boot it while the user is still picking a file. Errors resurface on the real open.
 let booting: Promise<void> | undefined
-export const warmEngine = () => (booting ??= import('./pdfium').then((m) => m.engine.warmup(), () => (booting = undefined)))
+export const warmEngine = () =>
+  (booting ??= import('./pdfium').then(
+    (m) => m.engine.warmup(),
+    () => (booting = undefined),
+  ))

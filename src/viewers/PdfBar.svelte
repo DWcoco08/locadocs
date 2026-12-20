@@ -43,7 +43,11 @@
   }
   // rewrite, not incremental: an appended save would keep the redacted original inside the file.
   const download = () =>
-    go(documents.download(undefined, { mode: 'rewrite' }).then((b) => save([new File([b as BlobPart], rename(name, '-edited', 'pdf'), { type: 'application/pdf' })])))
+    go(
+      documents
+        .download(undefined, { mode: 'rewrite' })
+        .then((b) => save([new File([b as BlobPart], rename(name, '-edited', 'pdf'), { type: 'application/pdf' })])),
+    )
 </script>
 
 <div class="bar" role="toolbar" aria-label="PDF tools">
@@ -56,8 +60,24 @@
   <span class="group">
     <span class="zoom">p {i + 1}/{count}</span>
     <button class="pill" title="Rotate page" disabled={!page} onclick={() => go(pageEdit.rotateBy([page!], 90))}>↻ Rotate</button>
-    <button class="pill" title="Move page up" aria-label="Move page up" disabled={!page || i === 0} onclick={() => go(pageEdit.reorder([page!], { before: pages.current[i - 1].ref }))}>↑</button>
-    <button class="pill" title="Move page down" aria-label="Move page down" disabled={!page || i >= count - 1} onclick={() => go(pageEdit.reorder([page!], { after: pages.current[i + 1].ref }))}>↓</button>
+    <button
+      class="pill"
+      title="Move page up"
+      aria-label="Move page up"
+      disabled={!page || i === 0}
+      onclick={() => go(pageEdit.reorder([page!], { before: pages.current[i - 1].ref }))}
+    >
+      ↑
+    </button>
+    <button
+      class="pill"
+      title="Move page down"
+      aria-label="Move page down"
+      disabled={!page || i >= count - 1}
+      onclick={() => go(pageEdit.reorder([page!], { after: pages.current[i + 1].ref }))}
+    >
+      ↓
+    </button>
     <button class="pill" title="Delete page" disabled={!page || count < 2} onclick={() => go(pageEdit.delete([page!]))}>✕ Delete</button>
   </span>
 
@@ -93,10 +113,23 @@
     border-bottom: 2px solid var(--pink-100);
     font-size: 0.9rem;
   }
-  .group { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--pink-50); }
-  .group:nth-child(2) { background: var(--mint); }
-  .group:nth-child(3) { background: var(--lavender); }
-  .group:nth-child(4) { background: var(--butter); }
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--pink-50);
+  }
+  .group:nth-child(2) {
+    background: var(--mint);
+  }
+  .group:nth-child(3) {
+    background: var(--lavender);
+  }
+  .group:nth-child(4) {
+    background: var(--butter);
+  }
   .pill {
     min-width: 2em;
     padding: 0.15em 0.8em;
@@ -108,13 +141,38 @@
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 2px 0 rgb(94 68 80 / 0.12);
-    transition: transform 0.12s, background 0.12s;
+    transition:
+      transform 0.12s,
+      background 0.12s;
   }
-  .pill:hover:not(:disabled) { transform: translateY(-1px); background: var(--pink-100); }
-  .pill:disabled { opacity: 0.4; cursor: default; }
-  .mode[aria-checked='true'] { background: var(--pink-400); color: #fff; }
-  .danger { background: var(--cocoa); color: #fff; }
-  .zoom { min-width: 3.2em; text-align: center; color: var(--cocoa-soft); font-variant-numeric: tabular-nums; }
-  .note { padding: 0 0.8em; border-radius: 999px; background: var(--butter); }
-  .grow { flex: 1; }
+  .pill:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--pink-100);
+  }
+  .pill:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .mode[aria-checked='true'] {
+    background: var(--pink-400);
+    color: #fff;
+  }
+  .danger {
+    background: var(--cocoa);
+    color: #fff;
+  }
+  .zoom {
+    min-width: 3.2em;
+    text-align: center;
+    color: var(--cocoa-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    padding: 0 0.8em;
+    border-radius: 999px;
+    background: var(--butter);
+  }
+  .grow {
+    flex: 1;
+  }
 </style>

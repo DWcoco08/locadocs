@@ -27,7 +27,7 @@ function tick(t: number) {
   last = t
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, cv!.width, cv!.height)
-  for (let i = ps.length; i--; ) {
+  for (let i = ps.length; i--;) {
     const p = ps[i]
     p.life -= dt
     if (p.life <= 0) {
@@ -68,9 +68,19 @@ export function confetti(x: number, y: number, { n = 14, power = 4, up = 2 } = {
     last = performance.now()
     requestAnimationFrame(tick)
   }
-  for (let k = Math.min(n, MAX - ps.length); k-- > 0; ) {
+  for (let k = Math.min(n, MAX - ps.length); k-- > 0;) {
     const a = Math.random() * Math.PI * 2
     const v = power * (0.4 + Math.random() * 0.6)
-    ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, a, va: (Math.random() - 0.5) * 0.2, s: 14 + Math.random() * 12, life: 70 + Math.random() * 50, img: sprites[k % 3] })
+    ps.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - up,
+      a,
+      va: (Math.random() - 0.5) * 0.2,
+      s: 14 + Math.random() * 12,
+      life: 70 + Math.random() * 50,
+      img: sprites[k % 3],
+    })
   }
 }

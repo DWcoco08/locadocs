@@ -12,7 +12,9 @@ async function toPng(f: File): Promise<ArrayBuffer> {
     await img.decode()
     const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth || 600, height: img.naturalHeight || 600 })
     c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
-    return await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error(`Cannot read ${f.name}`))), 'image/png')).then((b) => b.arrayBuffer())
+    return await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error(`Cannot read ${f.name}`))), 'image/png')).then((b) =>
+      b.arrayBuffer(),
+    )
   } finally {
     URL.revokeObjectURL(img.src)
   }
@@ -27,7 +29,8 @@ export async function merge(files: File[], name: string, tick: Tick = () => {}):
       for (const p of await out.copyPages(src, src.getPageIndices())) out.addPage(p)
       continue
     }
-    const img = f.type === 'image/jpeg' ? await out.embedJpg(await f.arrayBuffer()) : await out.embedPng(f.type === 'image/png' ? await f.arrayBuffer() : await toPng(f))
+    const img =
+      f.type === 'image/jpeg' ? await out.embedJpg(await f.arrayBuffer()) : await out.embedPng(f.type === 'image/png' ? await f.arrayBuffer() : await toPng(f))
     out.addPage([img.width, img.height]).drawImage(img, { x: 0, y: 0 })
   }
   tick(files.length / (files.length + 1), 'Saving PDF')

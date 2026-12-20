@@ -114,11 +114,29 @@
 </section>
 
 <style>
-  .tool { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 24px 28px; }
-  .back { font-size: 0.9rem; color: var(--cocoa-soft); }
-  h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--pink-ink); line-height: 1.3; }
-  p { margin: 0; }
-  .note { color: var(--cocoa-soft); }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 24px 28px;
+  }
+  .back {
+    font-size: 0.9rem;
+    color: var(--cocoa-soft);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    color: var(--pink-ink);
+    line-height: 1.3;
+  }
+  p {
+    margin: 0;
+  }
+  .note {
+    color: var(--cocoa-soft);
+  }
 
   .drop {
     align-self: stretch;
@@ -131,28 +149,136 @@
     text-align: center;
     border: 3px dashed var(--pink-200);
     border-radius: var(--round);
-    transition: background 0.2s, border-color 0.2s;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
   }
-  .drop.over { background: var(--pink-50); border-color: var(--pink-400); border-style: solid; }
-  .big { font-size: 1.4rem; font-weight: 700; color: var(--pink-ink); }
+  .drop.over {
+    background: var(--pink-50);
+    border-color: var(--pink-400);
+    border-style: solid;
+  }
+  .big {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--pink-ink);
+  }
 
-  .files { align-self: stretch; max-width: 40rem; margin: 0.4rem 0; padding: 0; list-style: none; }
-  .files li { display: flex; align-items: center; gap: 0.7rem; padding: 0.3rem 0.6rem; border-radius: 14px; }
-  .files li:hover { background: var(--pink-50); }
-  .chip { flex: none; min-width: 3.6em; padding: 0.1em 0.9em; border-radius: 999px; background: var(--pink-100); text-align: center; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
-  .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { flex: none; font-size: 0.82rem; color: var(--cocoa-soft); }
-  .x { flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: var(--cocoa-soft); font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; }
-  .x:hover { color: var(--pink-ink); }
-  .progress { align-self: stretch; max-width: 40rem; display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 0.8rem; font-size: 0.92rem; }
-  .plabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pct { font-weight: 700; color: var(--pink-ink); font-variant-numeric: tabular-nums; }
-  progress { grid-column: 1 / -1; width: 100%; height: 14px; appearance: none; border: 2px solid var(--pink-200); border-radius: 999px; background: var(--pink-50); overflow: hidden; }
-  progress::-webkit-progress-bar { background: var(--pink-50); }
-  progress::-webkit-progress-value { background: var(--candy); background-size: 16px 16px; border-radius: 999px; animation: candy 0.6s linear infinite; }
-  progress::-moz-progress-bar { background: var(--candy); background-size: 16px 16px; border-radius: 999px; animation: candy 0.6s linear infinite; }
-  progress { --candy: linear-gradient(45deg, rgb(255 255 255 / 0.4) 25%, transparent 25% 50%, rgb(255 255 255 / 0.4) 50% 75%, transparent 75%), var(--pink-400); }
-  @keyframes candy { to { background-position: 16px 0; } }
-  .status:empty { display: none; }
-  .status { padding: 0.2em 0.9em; border-radius: 14px; background: var(--butter); font-size: 0.92rem; }
+  .files {
+    align-self: stretch;
+    max-width: 40rem;
+    margin: 0.4rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .files li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 14px;
+  }
+  .files li:hover {
+    background: var(--pink-50);
+  }
+  .chip {
+    flex: none;
+    min-width: 3.6em;
+    padding: 0.1em 0.9em;
+    border-radius: 999px;
+    background: var(--pink-100);
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .fname {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .meta {
+    flex: none;
+    font-size: 0.82rem;
+    color: var(--cocoa-soft);
+  }
+  .x {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--cocoa-soft);
+    font: inherit;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .x:hover {
+    color: var(--pink-ink);
+  }
+  .progress {
+    align-self: stretch;
+    max-width: 40rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.3rem 0.8rem;
+    font-size: 0.92rem;
+  }
+  .plabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pct {
+    font-weight: 700;
+    color: var(--pink-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 14px;
+    appearance: none;
+    border: 2px solid var(--pink-200);
+    border-radius: 999px;
+    background: var(--pink-50);
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--pink-50);
+  }
+  progress::-webkit-progress-value {
+    background: var(--candy);
+    background-size: 16px 16px;
+    border-radius: 999px;
+    animation: candy 0.6s linear infinite;
+  }
+  progress::-moz-progress-bar {
+    background: var(--candy);
+    background-size: 16px 16px;
+    border-radius: 999px;
+    animation: candy 0.6s linear infinite;
+  }
+  progress {
+    --candy: linear-gradient(45deg, rgb(255 255 255 / 0.4) 25%, transparent 25% 50%, rgb(255 255 255 / 0.4) 50% 75%, transparent 75%), var(--pink-400);
+  }
+  @keyframes candy {
+    to {
+      background-position: 16px 0;
+    }
+  }
+  .status:empty {
+    display: none;
+  }
+  .status {
+    padding: 0.2em 0.9em;
+    border-radius: 14px;
+    background: var(--butter);
+    font-size: 0.92rem;
+  }
 </style>

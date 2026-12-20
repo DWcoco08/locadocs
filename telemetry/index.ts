@@ -27,7 +27,11 @@ export default {
     const body = await req.text()
     if (body.length > 4096) return res(413)
     let a: unknown
-    try { a = JSON.parse(body) } catch { return res(400) }
+    try {
+      a = JSON.parse(body)
+    } catch {
+      return res(400)
+    }
     if (!Array.isArray(a) || a.length > 20) return res(400)
 
     const now = Date.now() * 1024

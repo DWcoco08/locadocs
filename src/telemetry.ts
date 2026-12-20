@@ -4,9 +4,19 @@ type Q = (Ev & { id: number })[]
 
 const url: string | undefined = import.meta.env.VITE_T_URL
 const K = 'tq'
-const read = (): Q => { try { return JSON.parse(localStorage[K]) || [] } catch { return [] } }
+const read = (): Q => {
+  try {
+    return JSON.parse(localStorage[K]) || []
+  } catch {
+    return []
+  }
+}
 // shortcut: keeps the newest 200, so a very long outage drops the oldest events
-const write = (q: Q) => { try { localStorage[K] = JSON.stringify(q.slice(-200)) } catch {} }
+const write = (q: Q) => {
+  try {
+    localStorage[K] = JSON.stringify(q.slice(-200))
+  } catch {}
+}
 
 let busy = false
 let idle: ReturnType<typeof setTimeout>
@@ -16,10 +26,16 @@ const flush = () => {
   busy = true
   // fetch, not sendBeacon: the status says what to drop. keepalive lets it outlive a closing tab.
   fetch(url!, { method: 'POST', body: JSON.stringify(q), keepalive: true })
-    .then((r) => {
-      // 429 and 5xx keep events for later; 2xx and other 4xx drop them so bad data can't wedge the queue.
-      if (r.status !== 429 && r.status < 500) { const sent = new Set(q.map((e) => e.id)); write(read().filter((e) => !sent.has(e.id))) }
-    }, () => {})
+    .then(
+      (r) => {
+        // 429 and 5xx keep events for later; 2xx and other 4xx drop them so bad data can't wedge the queue.
+        if (r.status !== 429 && r.status < 500) {
+          const sent = new Set(q.map((e) => e.id))
+          write(read().filter((e) => !sent.has(e.id)))
+        }
+      },
+      () => {},
+    )
     .finally(() => (busy = false))
 }
 
@@ -33,7 +49,11 @@ export const track = (e: Ev) => {
 
 // Total convert runs from the worker, undefined when off or unreachable.
 export const uses = (): Promise<number | undefined> =>
-  url ? fetch(url).then((r) => (r.ok ? r.json() : undefined)).catch(() => undefined) : Promise.resolve(undefined)
+  url
+    ? fetch(url)
+        .then((r) => (r.ok ? r.json() : undefined))
+        .catch(() => undefined)
+    : Promise.resolve(undefined)
 
 if (url) {
   addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())

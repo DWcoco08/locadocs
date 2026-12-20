@@ -8,13 +8,16 @@ const manifest = Object.values(import.meta.glob<Manifest>('./lo.manifest.json', 
 
 type Engine = { frame: HTMLIFrameElement; port: MessagePort }
 let engine: Promise<Engine> | undefined
-let fail = (_: Error) => {}
+let fail: (e: Error) => void = () => {}
 let idle: ReturnType<typeof setTimeout> | undefined
 
 const mb = (b: number) => Math.round(b / 1e6)
 
 const stop = () => {
-  engine?.then((e) => e.frame.remove(), () => {})
+  engine?.then(
+    (e) => e.frame.remove(),
+    () => {},
+  )
   engine = undefined
 }
 

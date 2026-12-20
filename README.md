@@ -42,21 +42,21 @@ locadocs is a document toolkit that runs entirely on the client. PDF, Office, da
 
 Pick a tool, drop your files and download the result. Each tool shows real progress.
 
-| Category | Tools |
-| --- | --- |
-| PDF | PDF to Word, PDF to images (PNG), PDF to text, merge PDFs and images, split a PDF into pages |
-| Office | Word, Excel or PowerPoint to an exact PDF (LibreOffice), Word to HTML or Markdown, Excel to CSV or JSON |
-| Data | CSV to Excel or JSON, Markdown to HTML |
-| Images | Images to a single PDF, any image to PNG, JPG, WebP or AVIF |
+| Category | Tools                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| PDF      | PDF to Word, PDF to images (PNG), PDF to text, merge PDFs and images, split a PDF into pages            |
+| Office   | Word, Excel or PowerPoint to an exact PDF (LibreOffice), Word to HTML or Markdown, Excel to CSV or JSON |
+| Data     | CSV to Excel or JSON, Markdown to HTML                                                                  |
+| Images   | Images to a single PDF, any image to PNG, JPG, WebP or AVIF                                             |
 
 ### View
 
-| Format | Capabilities |
-| --- | --- |
-| PDF | Zoom, rotate, reorder and delete pages, highlight, draw, add text, redact, then save |
-| Office | Word, Excel and PowerPoint |
-| Text | Markdown, CSV, TSV, JSON, XML and plain text |
-| Images | PNG, JPG, WebP, AVIF, GIF, BMP and SVG, with resize and export |
+| Format | Capabilities                                                                         |
+| ------ | ------------------------------------------------------------------------------------ |
+| PDF    | Zoom, rotate, reorder and delete pages, highlight, draw, add text, redact, then save |
+| Office | Word, Excel and PowerPoint                                                           |
+| Text   | Markdown, CSV, TSV, JSON, XML and plain text                                         |
+| Images | PNG, JPG, WebP, AVIF, GIF, BMP and SVG, with resize and export                       |
 
 Recent files are kept in your browser so you can reopen them, and printable formats can be printed or saved as PDF.
 
@@ -76,12 +76,12 @@ npm run fetch-lo   # optional: downloads the LibreOffice engine for Exact PDF
 npm run dev
 ```
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run check` | Run the type check |
-| `npm run build` | Build into `dist/` |
-| `npm run preview` | Serve the production build |
+| Script             | Description                                   |
+| ------------------ | --------------------------------------------- |
+| `npm run dev`      | Start the dev server                          |
+| `npm run check`    | Run the type check                            |
+| `npm run build`    | Build into `dist/`                            |
+| `npm run preview`  | Serve the production build                    |
 | `npm run fetch-lo` | Download the LibreOffice engine for Exact PDF |
 
 Without `fetch-lo`, every tool works except Exact PDF, which reports that the engine is missing. The engine is about 83 MB. The script pins every file by sha256 and splits large files into parts under 25 MiB. Users download it only the first time they use Exact PDF, and the browser caches it after that.

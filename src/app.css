@@ -16,7 +16,9 @@
   color-scheme: light;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -24,20 +26,30 @@ body {
   display: flex;
   flex-direction: column;
   color: var(--cocoa);
-  font: 16px/1.7 'Zen Maru Gothic', ui-rounded, 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  font:
+    16px/1.7 'Zen Maru Gothic',
+    ui-rounded,
+    'Hiragino Maru Gothic ProN',
+    system-ui,
+    sans-serif;
   /* gingham: 2 crossing translucent stripes, darker where they overlap */
-  background:
-    linear-gradient(90deg, rgb(251 198 216 / 0.22) 50%, transparent 0),
-    linear-gradient(rgb(251 198 216 / 0.22) 50%, transparent 0),
-    var(--cream);
+  background: linear-gradient(90deg, rgb(251 198 216 / 0.22) 50%, transparent 0), linear-gradient(rgb(251 198 216 / 0.22) 50%, transparent 0), var(--cream);
   background-size: 28px 28px;
 }
 
-#app { display: contents; }
+#app {
+  display: contents;
+}
 
-a { color: var(--pink-ink); text-underline-offset: 3px; }
+a {
+  color: var(--pink-ink);
+  text-underline-offset: 3px;
+}
 
-:focus-visible { outline: 3px solid var(--pink-400); outline-offset: 2px; }
+:focus-visible {
+  outline: 3px solid var(--pink-400);
+  outline-offset: 2px;
+}
 
 .sr {
   position: absolute;
@@ -60,19 +72,45 @@ a { color: var(--pink-ink); text-underline-offset: 3px; }
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 3px 0 var(--pink-200);
-  transition: transform 0.25s var(--spring), box-shadow 0.12s;
+  transition:
+    transform 0.25s var(--spring),
+    box-shadow 0.12s;
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--pink-200); }
-.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pink-200); }
-.btn:has(:focus-visible) { outline: 3px solid var(--pink-400); outline-offset: 2px; }
-.btn.quiet { background: #fff; border-color: var(--pink-200); }
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--pink-200);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pink-200);
+}
+.btn:has(:focus-visible) {
+  outline: 3px solid var(--pink-400);
+  outline-offset: 2px;
+}
+.btn.quiet {
+  background: #fff;
+  border-color: var(--pink-200);
+}
 
 /* decorative layers: floating ribbons and the confetti canvas */
-.fx { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-  .fx { display: none; }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .fx {
+    display: none;
+  }
 }
 .sheet {
   flex: 1;
@@ -84,15 +122,46 @@ a { color: var(--pink-ink); text-underline-offset: 3px; }
   overflow: auto;
   animation: page-in 0.18s ease-out backwards;
 }
-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 
-.btn:disabled { opacity: 0.5; cursor: progress; transform: none; }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+  transform: none;
+}
 
 /* print only the viewer; #app ids outrank the scoped component styles */
 @media print {
-  body { display: block; height: auto; background: none; }
-  #app > header, #app > footer, .fx { display: none; }
-  #app > main { height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
-  #app .docx-wrapper { padding: 0; }
-  #app .docx-wrapper > section.docx { margin: 0 auto; box-shadow: none; }
+  body {
+    display: block;
+    height: auto;
+    background: none;
+  }
+  #app > header,
+  #app > footer,
+  .fx {
+    display: none;
+  }
+  #app > main {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+  }
+  #app .docx-wrapper {
+    padding: 0;
+  }
+  #app .docx-wrapper > section.docx {
+    margin: 0 auto;
+    box-shadow: none;
+  }
 }

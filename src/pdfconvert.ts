@@ -40,14 +40,24 @@ function offset(t: PageTextSnapshot, c: number) {
 function mark(px: PageRenderRaster, box: Box, c: string, size: number): Mark {
   const d = new Uint8Array(px.data)
   const b = px.transform.pageToPixels(box)
-  const x0 = Math.max(0, Math.floor(b.x)), y0 = Math.max(0, Math.floor(b.y))
-  const x1 = Math.min(px.width, Math.ceil(b.x + b.width)), y1 = Math.min(px.height, Math.ceil(b.y + b.height))
-  let s = 0, sx = 0, sy = 0, sxy = 0, syy = 0
+  const x0 = Math.max(0, Math.floor(b.x)),
+    y0 = Math.max(0, Math.floor(b.y))
+  const x1 = Math.min(px.width, Math.ceil(b.x + b.width)),
+    y1 = Math.min(px.height, Math.ceil(b.y + b.height))
+  let s = 0,
+    sx = 0,
+    sy = 0,
+    sxy = 0,
+    syy = 0
   for (let y = y0; y < y1; y++)
     for (let x = x0; x < x1; x++) {
       const i = y * px.stride + x * 4
       const v = 255 - (d[i] + d[i + 1] + d[i + 2]) / 3
-      s += v; sx += v * x; sy += v * y; sxy += v * x * y; syy += v * y * y
+      s += v
+      sx += v * x
+      sy += v * y
+      sxy += v * x * y
+      syy += v * y * y
     }
   const vary = s ? syy - (sy * sy) / s : 0
   return { c, ink: s / (size * size), slant: vary ? -(sxy - (sx * sy) / s) / vary : 0 }
@@ -63,25 +73,32 @@ const unshift = (t: string) =>
 // How much a run reads like words in any Latin script language: the share of letters that are vowels plus the share of words
 // that have one, so 0 to 2. Normal text scores over 1, so twice its score is out of reach and it is never decoded.
 function wordy(s: string) {
-  const n = s.match(/\p{L}/gu)?.length ?? 0, ws = s.match(/\p{L}{2,}/gu) ?? []
+  const n = s.match(/\p{L}/gu)?.length ?? 0,
+    ws = s.match(/\p{L}{2,}/gu) ?? []
   return { n, score: (n && (s.match(/[aeiou]/gi)?.length ?? 0) / n) + (ws.length && ws.filter((w) => /[aeiou]/i.test(w)).length / ws.length) }
 }
 
 // Real prose has function words, acronym runs ("DDL DML" would decode to "aai aji") do not; English and Indonesian.
 const COMMON = /\b(the|and|of|to|in|is|for|with|this|that|on|are|by|or|as|from|dan|yang|di|ini|untuk|dengan|dari|pada|adalah)\b/
 // Control, private use and lone surrogate code points and U+FFFD: icon and figure glyphs with no text, shown as boxes. Whitespace controls stay.
+// oxlint-disable-next-line no-control-regex
 const BOX = /[\0-\x08\x0e-\x1f\x7f-\x9f\p{Co}\p{Cs}\uFFFD]/gu
 // TeX draws an accent as its own glyph over the letter; each spacing accent maps to its combining mark.
-const ACCENT = new Map([...'¨´`^~ˆ˜¸ˇ˘˙˚˝¯˛'].map((c, i) => [c, '\u0308\u0301\u0300\u0302\u0303\u0302\u0303\u0327\u030C\u0306\u0307\u030A\u030B\u0304\u0328'[i]]))
+const ACCENT = new Map(
+  [...'¨´`^~ˆ˜¸ˇ˘˙˚˝¯˛'].map((c, i) => [c, '\u0308\u0301\u0300\u0302\u0303\u0302\u0303\u0327\u030C\u0306\u0307\u030A\u030B\u0304\u0328'[i]]),
+)
 
 export function cleanGlyphs(gs: Glyph[]): Glyph[] {
   const runs = new Map<number, string>()
   for (const g of gs) runs.set(g.run, (runs.get(g.run) ?? '') + g.text)
   const fix = new Set(
-    [...runs].filter(([, t]) => {
-      const o = wordy(t), d = wordy(unshift(t))
-      return d.n >= 4 && d.score >= 1.2 && d.score > o.score * 2 && COMMON.test(unshift(t))
-    }).map(([r]) => r),
+    [...runs]
+      .filter(([, t]) => {
+        const o = wordy(t),
+          d = wordy(unshift(t))
+        return d.n >= 4 && d.score >= 1.2 && d.score > o.score * 2 && COMMON.test(unshift(t))
+      })
+      .map(([r]) => r),
   )
   // Decoding comes before the box filter: a leaked space, digit or comma is a control char (glyph 3 to 31).
   const out = gs.flatMap((g) => {
@@ -93,9 +110,12 @@ export function cleanGlyphs(gs: Glyph[]): Glyph[] {
   for (const a of out) {
     const mark = ACCENT.get(a.text)
     if (!mark) continue
-    const ab = box(a), cx = ab.x + ab.width / 2, cy = ab.y + ab.height / 2
+    const ab = box(a),
+      cx = ab.x + ab.width / 2,
+      cy = ab.y + ab.height / 2
     const below = a.text === '¸' || a.text === '˛'
-    let base: Glyph | undefined, near = Infinity
+    let base: Glyph | undefined,
+      near = Infinity
     for (const b of out) {
       const bb = box(b)
       // How far the accent's center sits above the letter's top, or below its bottom for a cedilla or ogonek.
@@ -161,10 +181,17 @@ const median = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1]
 // Each glyph is compared with the median of the same character across the document, which is mostly regular text.
 function style(words: Word[]) {
   const by = new Map<string, Mark[]>()
-  for (const w of words) for (const m of w.marks) by.get(m.c)?.push(m) ?? by.set(m.c, [m])
+  for (const w of words)
+    for (const m of w.marks) {
+      const ms = by.get(m.c)
+      if (ms) ms.push(m)
+      else by.set(m.c, [m])
+    }
   const base = new Map([...by].map(([c, ms]) => [c, { ink: median(ms.map((m) => m.ink)), slant: median(ms.map((m) => m.slant)) }]))
   for (const w of words) {
-    let ink = 0, ref = 0, lean = 0
+    let ink = 0,
+      ref = 0,
+      lean = 0
     for (const m of w.marks) {
       const b = base.get(m.c)!
       ink += m.ink
@@ -180,7 +207,8 @@ function style(words: Word[]) {
 function lines(words: Word[]): Line[] {
   const out: Line[] = []
   for (const w of words) {
-    const l = out.at(-1), p = l?.at(-1)
+    const l = out.at(-1),
+      p = l?.at(-1)
     const mid = (w.top + w.bottom) / 2
     if (l && p && mid > p.top && mid < p.bottom && w.x > p.x) l.push(w)
     else out.push([w])
@@ -192,7 +220,8 @@ function lines(words: Word[]): Line[] {
 function smooth(ls: Line[]) {
   for (const l of ls)
     l.forEach((w, i) => {
-      const a = l[i - 1] ?? l[i + 1], b = l[i + 1] ?? a
+      const a = l[i - 1] ?? l[i + 1],
+        b = l[i + 1] ?? a
       if (w.marks.length < 4 && a && a.bold === b.bold && a.italic === b.italic) Object.assign(w, { bold: a.bold, italic: a.italic })
     })
 }
@@ -201,7 +230,8 @@ function paragraphs(ls: Line[]): Para[] {
   const right = Math.max(...ls.map((l) => l[l.length - 1].right))
   const paras: Para[] = []
   for (const l of ls) {
-    const p = paras.at(-1), a = p?.at(-1)
+    const p = paras.at(-1),
+      a = p?.at(-1)
     if (p && a && continues(a, l, right)) p.push(l)
     else paras.push([l])
   }
@@ -216,7 +246,8 @@ const BULLET = /^([•◦▪●○■□‣⁃–*-]|\(?\d{1,3}[.)]|\(?[a-zA-Z][
 // The next line belongs to the same paragraph when it sits close below at the same size, and the line above
 // stopped short only because the next line's first word did not fit.
 function continues(a: Line, b: Line, right: number) {
-  const s = a[0].size, gap = b[0].top - a[0].bottom
+  const s = a[0].size,
+    gap = b[0].top - a[0].bottom
   const room = right - a[a.length - 1].right
   return gap > -s * 0.5 && gap < s * 0.5 && Math.abs(b[0].size / s - 1) < 0.1 && room < b[0].right - b[0].x + s && !BULLET.test(b[0].text)
 }
@@ -244,16 +275,27 @@ export async function toWord(file: File, tick: Tick = () => {}): Promise<File> {
   if (!words.length) throw new Error(NO_TEXT)
   style(words)
   const sizes = tally(words)
-  const body = main(sizes), total = words.reduce((n, w) => n + w.text.length, 0)
+  const body = main(sizes),
+    total = words.reduce((n, w) => n + w.text.length, 0)
   // Headings are rare: a size carrying 2%+ of the text is body copy (code, captions), and thousands of false headings stall OnlyOffice.
   const level = (hp: number) =>
-    sizes.get(hp)! >= total * 0.02 ? undefined : hp >= body * 1.8 ? d.HeadingLevel.HEADING_1 : hp >= body * 1.35 ? d.HeadingLevel.HEADING_2 : hp >= body * 1.12 ? d.HeadingLevel.HEADING_3 : undefined
+    sizes.get(hp)! >= total * 0.02
+      ? undefined
+      : hp >= body * 1.8
+        ? d.HeadingLevel.HEADING_1
+        : hp >= body * 1.35
+          ? d.HeadingLevel.HEADING_2
+          : hp >= body * 1.12
+            ? d.HeadingLevel.HEADING_3
+            : undefined
 
   const sections = pages.map(({ width, height, words }) => {
     const size = { width: twips(width), height: twips(height) }
     if (!words.length) return { properties: { page: { size } }, children: [new d.Paragraph({})] }
-    const left = Math.min(...words.map((w) => w.x)), right = Math.max(...words.map((w) => w.right))
-    const top = Math.min(...words.map((w) => w.top)), bottom = Math.max(...words.map((w) => w.bottom))
+    const left = Math.min(...words.map((w) => w.x)),
+      right = Math.max(...words.map((w) => w.right))
+    const top = Math.min(...words.map((w) => w.top)),
+      bottom = Math.max(...words.map((w) => w.bottom))
     let above = top
     const ls = lines(words)
     smooth(ls)
@@ -261,13 +303,15 @@ export async function toWord(file: File, tick: Tick = () => {}): Promise<File> {
       const hp = Math.max(...para.flat().map((w) => halfPoints(w.size)))
       const runs: { text: string; bold: boolean; italics: boolean; size: number }[] = []
       for (const { w, sep } of spaced(para)) {
-        const r = runs.at(-1), size = halfPoints(w.size)
+        const r = runs.at(-1),
+          size = halfPoints(w.size)
         if (r && r.bold === w.bold && r.italics === w.italic && r.size === size) r.text += sep + w.text
         else runs.push({ text: sep + w.text, bold: w.bold, italics: w.italic, size })
       }
       // Under 2pt of indent is glyph-box noise, not layout.
       const snap = (pt: number) => (Math.abs(pt) < 2 ? 0 : pt)
-      const rest = left + snap((para[1] ?? para[0])[0].x - left), first = rest + snap(para[0][0].x - rest)
+      const rest = left + snap((para[1] ?? para[0])[0].x - left),
+        first = rest + snap(para[0][0].x - rest)
       const end = Math.max(...para.map((l) => l.at(-1)!.right))
       const centered = para.length === 1 && first - left > hp && Math.abs((first + end) / 2 - (left + right) / 2) < hp / 2
       const before = para[0][0].top - above
@@ -296,7 +340,13 @@ export async function toImages(file: File, tick: Tick = () => {}): Promise<File[
   const [pngs, { zipSync }] = await Promise.all([
     withDoc(file, (doc, ls) => {
       const done = counter(tick, ls.length, ls.length > 1 ? ls.length + 1 : 1, 'Rendering')
-      return Promise.all(ls.map(async (p) => done(new Uint8Array(await (await (await doc.page(p.ref).render.image({ viewport: { kind: 'scale', scale: 2 }, format: 'png' })).blob()).arrayBuffer()))))
+      return Promise.all(
+        ls.map(async (p) =>
+          done(
+            new Uint8Array(await (await (await doc.page(p.ref).render.image({ viewport: { kind: 'scale', scale: 2 }, format: 'png' })).blob()).arrayBuffer()),
+          ),
+        ),
+      )
     }),
     import('fflate'),
   ])
@@ -314,7 +364,15 @@ export async function toText(file: File, tick: Tick = () => {}): Promise<File> {
     return Promise.all(ls.map((p) => readPage(doc, p, false).then(done)))
   })
   if (!pages.some((p) => p.words.length)) throw new Error(NO_TEXT)
-  const texts = pages.map((p) => paragraphs(lines(p.words)).map((para) => spaced(para).map(({ w, sep }) => sep + w.text).join('')).join('\n\n'))
+  const texts = pages.map((p) =>
+    paragraphs(lines(p.words))
+      .map((para) =>
+        spaced(para)
+          .map(({ w, sep }) => sep + w.text)
+          .join(''),
+      )
+      .join('\n\n'),
+  )
   const txt = texts.map((t, i) => `--- Page ${i + 1} ---\n\n${t}\n`).join('\n')
   return new File([txt], rename(file.name, '', 'txt'), { type: 'text/plain' })
 }

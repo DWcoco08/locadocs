@@ -20,4 +20,10 @@ table{border-collapse:collapse}td,th{padding:4px 10px;border:1px solid #ffe1ec}`
 
 // Standalone page for HTML exports; `body` is trusted converter output, the title comes from a file name.
 export const htmlPage = (name: string, body: string) =>
-  new File([`<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(name)}</title><style>${style}</style></head>\n<body>\n${body}</body></html>\n`], rename(name, '', 'html'), { type: 'text/html' })
+  new File(
+    [
+      `<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(name)}</title><style>${style}</style></head>\n<body>\n${body}</body></html>\n`,
+    ],
+    rename(name, '', 'html'),
+    { type: 'text/html' },
+  )

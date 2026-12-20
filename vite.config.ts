@@ -10,14 +10,19 @@ const headers = {
 // Telemetry worker URL, e.g. https://locadocs-t.<you>.workers.dev. Set VITE_T_URL in Cloudflare Pages env; empty turns telemetry off.
 const tOrigin = process.env.VITE_T_URL ? ` ${new URL(process.env.VITE_T_URL).origin}` : ''
 const csp =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'" + tOrigin + " blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self'" +
+  tOrigin +
+  " blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 // LibreOffice's Embind glue builds functions with eval; only its own iframe and threads under /lo/ get it.
 const loCsp = csp.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'").replace("frame-ancestors 'none'", "frame-ancestors 'self'")
 const cspFor: Connect.NextHandleFunction = (req, res, next) => {
   res.setHeader('Content-Security-Policy', req.url?.startsWith('/lo/') ? loCsp : csp)
   next()
 }
-const lines = (h: Record<string, string>) => Object.entries(h).map(([k, v]) => `  ${k}: ${v}`).join('\n')
+const lines = (h: Record<string, string>) =>
+  Object.entries(h)
+    .map(([k, v]) => `  ${k}: ${v}`)
+    .join('\n')
 // Live origin, e.g. https://locadocs.pages.dev. Set SITE_URL in Cloudflare Pages env once deployed; empty skips URL tags and sitemap.
 const site = process.env.SITE_URL?.replace(/\/$/, '') ?? ''
 
@@ -66,7 +71,12 @@ export default defineConfig({
           : [],
       generateBundle() {
         // A top level 404.html turns off the Cloudflare Pages SPA fallback, so missing files like /.well-known/ard.json 404 instead of serving index.html.
-        this.emitFile({ type: 'asset', fileName: '404.html', source: '<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found · locadocs</title><main><h1>Page not found</h1><p><a href="/">Open locadocs</a></p></main></html>\n' })
+        this.emitFile({
+          type: 'asset',
+          fileName: '404.html',
+          source:
+            '<!doctype html><html lang="en"><meta charset="utf-8"><title>Not found · locadocs</title><main><h1>Page not found</h1><p><a href="/">Open locadocs</a></p></main></html>\n',
+        })
         this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n${site ? `Sitemap: ${site}/sitemap.xml\n` : ''}` })
         if (site)
           this.emitFile({
